@@ -22,6 +22,7 @@
       <button class="nav-link" type="button" data-favorites><span data-icon="heart"></span>我的收藏<span class="nav-count" id="saved-count"></span></button>
       <a class="nav-link" href="#profile" data-nav="profile"><span data-icon="heart"></span>审美档案</a>
       <a class="nav-link" href="#guide" data-nav="guide"><span data-icon="document"></span>美甲基础知识</a>
+      <a class="nav-link" href="#paint" data-nav="paint"><span data-icon="brush"></span>自己画美甲</a>
     </div>
     <div class="nav-group journey">
       <p class="nav-label">设计流程</p>
@@ -37,7 +38,7 @@
   <div class="shell" id="top">
     <header class="topbar">
       <div class="top-inner"><span class="top-title"><span data-icon="sparkles"></span>灵感工作台</span><div class="toolbar"><button type="button" class="button quiet" data-favorites><span data-icon="heart"></span>我的收藏</button><button type="button" class="button quiet" id="account-button">登录</button></div></div>
-      <nav class="mobile-nav" aria-label="设计流程"><a href="#idea">灵感</a><a href="#references">参考</a><a href="#fusion">融合</a><a href="#custom">设计</a><a href="#try-on">试戴</a><a href="#guide">知识库</a></nav>
+      <nav class="mobile-nav" aria-label="设计流程"><a href="#idea">灵感</a><a href="#references">参考</a><a href="#fusion">融合</a><a href="#custom">设计</a><a href="#paint">自己画</a><a href="#try-on">试戴</a><a href="#guide">知识库</a></nav>
     </header>
     <main>
       <section class="hero" aria-labelledby="hero-title">
@@ -89,7 +90,7 @@
       <section class="panel fusion-panel" id="fusion" aria-labelledby="fusion-title">
         <div class="section-title"><span class="section-icon" data-icon="sparkles"></span><div><h2 id="fusion-title">融合灵感</h2><p>从喜欢的参考款中选出要融合的元素。</p></div></div>
         <div id="fusion-summary" class="fusion-summary" aria-live="polite"></div>
-        <div class="toolbar"><button type="button" class="button outline" id="rerank">按新偏好查找参考</button><a href="#custom" class="button primary">开始设计 <span data-icon="arrow-right"></span></a></div>
+        <div class="toolbar"><button type="button" class="button outline" id="rerank">按新偏好查找参考</button><a href="#custom" class="button primary">开始设计 <span data-icon="arrow-right"></span></a><a href="#paint" class="button quiet"><span data-icon="brush"></span>自己画美甲</a></div>
       </section>
 
       <section id="custom" class="panel custom-panel" aria-labelledby="custom-title">
@@ -102,6 +103,16 @@
         </form>
         <p class="feedback" id="draw-message" role="status" hidden></p>
         <div class="design-result" id="design-result" hidden><img id="design-image" alt="根据补充描述绘制的美甲方案"><div><h3 id="design-title"></h3><p id="design-description"></p><div class="toolbar"><a class="button outline" id="download" download="NailMuse-美甲方案.png"><span data-icon="download"></span>下载设计图</a><button type="button" class="button quiet" id="save-design">收藏版本</button></div></div></div>
+        <section id="paint" class="paint-studio" aria-labelledby="paint-title">
+          <div class="paint-heading"><div class="section-title"><span class="section-icon" data-icon="brush"></span><div><h2 id="paint-title">自己画美甲</h2><p>选一根手指，涂底色、手绘图案或摆放饰品。</p></div></div><button type="button" class="button primary" id="paint-save"><span data-icon="check"></span>保存手绘方案</button></div>
+          <div class="paint-bento">
+            <div class="paint-card paint-preview"><div class="paint-preview-head"><label for="paint-finger">当前手指</label><select id="paint-finger"></select><span id="paint-shade" class="paint-shade"></span></div><canvas id="paint-canvas" width="480" height="370" tabindex="0" aria-label="美甲画布，点击或拖动画笔"></canvas><p id="paint-hint" class="helper" aria-live="polite"></p></div>
+            <div class="paint-card paint-palette"><div class="subsection-head"><h3>色卡与素材</h3><span class="helper" id="paint-count"></span></div><div class="paint-tabs" id="paint-tabs" aria-label="素材类别"><button type="button" data-palette="solid" aria-pressed="true">纯色</button><button type="button" data-palette="cat" aria-pressed="false">猫眼</button><button type="button" data-palette="pattern" aria-pressed="false">花纹</button><button type="button" data-palette="ornament" aria-pressed="false">水钻与闪粉</button></div><div id="paint-options" class="paint-options"></div></div>
+            <div class="paint-card paint-tools"><h3>绘制工具</h3><div class="toolbar paint-toolrow"><button type="button" class="button quiet" id="paint-brush" aria-pressed="true">画笔</button><button type="button" class="button quiet" id="paint-eraser" aria-pressed="false">橡皮</button><label>笔色 <input type="color" id="paint-ink" value="#783248"></label><label>尺寸 <input type="range" id="paint-size" min="8" max="72" value="26"></label></div><div class="toolbar paint-toolrow"><label>旋转 <input type="range" id="paint-angle" min="-180" max="180" value="0"></label><label><input type="checkbox" id="paint-fill"> 铺满甲面</label><button type="button" class="text-button" id="paint-duplicate">复制到其余未锁定甲片</button></div></div>
+            <div class="paint-card paint-actions"><h3>编辑记录</h3><div class="toolbar paint-toolrow"><button type="button" class="button quiet" id="paint-undo">撤销</button><button type="button" class="button quiet" id="paint-redo">重做</button><button type="button" class="button quiet" id="paint-remove">移除末层</button></div><p class="helper" id="paint-layers"></p></div>
+          </div>
+          <p class="feedback" id="paint-status" role="status" hidden></p>
+        </section>
         <div class="subsection" id="history"><div class="subsection-head"><h3>设计版本</h3><button type="button" id="save-version" class="text-button">保存当前十指方案</button></div><div id="version-list" class="version-list"></div><div id="comparison" class="comparison" hidden></div></div>
       </section>
 

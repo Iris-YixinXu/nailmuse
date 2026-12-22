@@ -1,12 +1,15 @@
 import { exclusions, matchTags } from './design.mjs';
 import { imageURL, staticSite } from './runtime.mjs';
+import { catColorMap, ornamentMap, patternMap } from './paint-catalog.mjs';
+import { cleanLayers, renderLayers } from './paint-art.mjs';
+import { createPaintboard } from './paintboard.mjs';
 
 const $ = id => document.getElementById(id);
 const fingerNames = ['拇指', '食指', '中指', '无名指', '小指'];
 const shapes = ['方圆甲', '圆甲', '椭圆甲', '杏仁甲', '梯形甲', '尖形甲'];
 const finishes = ['亮面', '猫眼', '丝绒猫眼', '玻璃珠猫眼', '宽光猫眼', '星空猫眼', '陶瓷猫眼', '哑光', '珍珠光', '法式', '微法式', '侧法式', '反法式', 'V形法式', '细闪', '果冻感', '渐变'];
 const colors = { 浅紫色: '#b58aaf', 奶白色: '#eee1d4', 奶咖色: '#b58d72', 裸粉色: '#cb95a2', 鼠尾草绿: '#8b9c78', 雾蓝色: '#8ca7be', 酒红色: '#883e51', 樱桃红: '#a33248', 红棕色: '#83483e', 黑色: '#302831', 银色: '#b4adbb', 橙色: '#d48460', 黄色: '#e0b558' };
-const fields = [ ['color', '颜色', 'color'], ['code', '实物色号', 'text'], ['shape', '甲型', shapes], ['length', '长度', ['短甲', '中短甲', '长甲']], ['finish', '质感', finishes], ['motif', '图案 / 装饰', 'text'], ['technique', '工艺说明', 'text'] ];
+const fields = [ ['color', '颜色', 'color'], ['code', '色号', 'text'], ['shape', '甲型', shapes], ['length', '长度', ['短甲', '中短甲', '长甲']], ['finish', '质感', finishes], ['motif', '图案 / 装饰', 'text'], ['technique', '工艺说明', 'text'] ];
 
 export function loadLocal(key, fallback) {
   try { return JSON.parse(localStorage.getItem(`nailmuse-${key}`)) ?? fallback; }
@@ -21,7 +24,7 @@ export function saveLocal(key, value) {
 export function fingerLabel(index) { return `${index < 5 ? '左手' : '右手'}${fingerNames[index % 5]}`; }
 
 export function newFingers() {
-  return Array.from({ length: 10 }, () => ({ color: '#bc8896', code: '', shape: '方圆甲', length: '短甲', finish: '亮面', motif: '', technique: '', locked: false }));
+  return Array.from({ length: 10 }, () => ({ color: '#bc8896', code: '', shape: '方圆甲', length: '短甲', finish: '亮面', motif: '', technique: '', locked: false, paintEffect: '', layers: [] }));
 }
 
 export function parseFingers(items) {
@@ -29,7 +32,7 @@ export function parseFingers(items) {
   const clean = newFingers();
   return clean.map((fallback, index) => {
     const item = items[index] || {};
-    const result = { ...fallback, locked: item.locked === true };
+    const result = { ...fallback, locked: item.locked === true, paintEffect: catColorMap.has(item.paintEffect) ? item.paintEffect : '', layers: cleanLayers(item.layers) };
     for (const [key, , kind] of fields) {
       if (typeof item[key] !== 'string') continue;
       if (Array.isArray(kind) && !kind.includes(item[key])) continue;
@@ -47,7 +50,7 @@ export function applyTags(fingers, tags) {
   const finish = tags.find(tag => finishes.includes(tag));
   const motifs = tags.filter(tag => ['小花', '珍珠', '银箔', '蝴蝶结', '星星', '线条', '水钻', '水波纹', '立体装饰'].includes(tag));
   return fingers.map((item, index) => item.locked ? item : { ...item,
-    ...(color ? { color: colors[color], code: '' } : {}), ...(shape ? { shape } : {}), ...(length ? { length } : {}), ...(finish ? { finish } : {}),
+    ...(color ? { color: colors[color], code: '', paintEffect: '' } : {}), ...(shape ? { shape } : {}), ...(length ? { length } : {}), ...(finish ? { finish } : {}),
     ...(motifs.length && index % 5 === 3 ? { motif: motifs.join('、') } : {}) });
 }
 
@@ -93,10 +96,16 @@ export function drawPlate(ctx, x, y, width, length, item, angle = 0) {
   ctx.fillStyle = item.color;
   ctx.fill(plate);
   ctx.clip(plate);
+  const magnetic = item.finish.includes('猫眼') ? catColorMap.get(item.paintEffect) : undefined;
   const sheen = ctx.createLinearGradient(-w, -h, w, h);
-  sheen.addColorStop(0, '#ffffff11');
-  sheen.addColorStop(.48, item.finish.includes('猫眼') || item.finish === '珍珠光' ? '#fffaffb5' : '#ffffff24');
-  sheen.addColorStop(1, item.finish === '渐变' ? '#ffe8e1c0' : '#44162c29');
+  if (magnetic) {
+    sheen.addColorStop(.23, '#ffffff00'); sheen.addColorStop(.43, `${magnetic.glow}88`);
+    sheen.addColorStop(.52, `${magnetic.glow}ee`); sheen.addColorStop(.77, '#ffffff00');
+  } else {
+    sheen.addColorStop(0, '#ffffff11');
+    sheen.addColorStop(.48, item.finish.includes('猫眼') || item.finish === '珍珠光' ? '#fffaffb5' : '#ffffff24');
+    sheen.addColorStop(1, item.finish === '渐变' ? '#ffe8e1c0' : '#44162c29');
+  }
   ctx.fillStyle = sheen;
   ctx.fillRect(-w, -h, width, length);
   if (item.finish.includes('法式')) {
@@ -109,7 +118,7 @@ export function drawPlate(ctx, x, y, width, length, item, angle = 0) {
     } else ctx.ellipse(0, -h * .85, w, h * (item.finish === '微法式' ? .18 : .38), 0, 0, 2 * Math.PI);
     ctx.fill();
   }
-  if (item.finish === '细闪' || item.motif.includes('银箔')) {
+  if (magnetic || item.finish === '细闪' || item.motif.includes('银箔')) {
     ctx.fillStyle = '#fff6efba';
     for (let i = 0; i < 18; i++) ctx.fillRect(-w + (i * 13 % 43) * width / 43, -h + (i * 17 % 53) * length / 53, w / 14, w / 14);
   }
@@ -126,6 +135,7 @@ export function drawPlate(ctx, x, y, width, length, item, angle = 0) {
     ctx.fillStyle = '#fff6ef';
     ctx.beginPath(); ctx.arc(w * .23, h * .27, w * .11, 0, Math.PI * 2); ctx.fill();
   }
+  renderLayers(ctx, item.layers, width, length);
   ctx.restore();
 }
 
@@ -143,7 +153,8 @@ export function buildSheet(fingers, excluded = [], notes = '', full = false) {
     drawPlate(ctx, x, y, 74, item.length === '长甲' ? 152 : item.length === '中短甲' ? 134 : 111, item);
     ctx.textAlign = 'center'; ctx.fillStyle = '#522b39'; ctx.font = '22px sans-serif'; ctx.fillText(fingerLabel(index), x, y + 102);
     ctx.font = '15px sans-serif'; ctx.fillText(`${item.shape} · ${item.length} · ${item.finish}`, x, y + 130, 190);
-    if (item.code || item.motif) ctx.fillText([item.code, item.motif].filter(Boolean).join(' · '), x, y + 153, 190);
+    const materials = [...new Set(item.layers?.map(layer => patternMap.get(layer.id)?.name || ornamentMap.get(layer.id)?.name).filter(Boolean))];
+    if (item.code || item.motif || materials.length) ctx.fillText([item.code, item.motif, ...materials].filter(Boolean).join(' · '), x, y + 153, 190);
     ctx.textAlign = 'left';
     if (full) {
       ctx.font = '16px sans-serif';
@@ -154,9 +165,9 @@ export function buildSheet(fingers, excluded = [], notes = '', full = false) {
     ctx.font = '18px sans-serif';
     ctx.fillText(`明确排除：${excluded.join('、') || '无'}`, 68, 950, 1000);
     ctx.fillText(`备注：${notes.trim() || '按甲片图与逐指说明制作'}`, 68, 984, 1000);
-    const complexity = fingers.filter(item => item.motif || ['猫眼', '渐变', '法式'].includes(item.finish)).length;
+    const complexity = fingers.filter(item => item.motif || item.layers?.length || ['猫眼', '渐变', '法式'].includes(item.finish)).length;
     ctx.fillText(`复杂度参考：${complexity > 5 ? '较高' : complexity > 0 ? '中等' : '基础'}　　材料参考：可卸底胶、对应色胶、造型饰材、封层`, 68, 1018, 1000);
-    ctx.fillText('实际色号、效果、可制作性和报价以美甲师确认为准。', 68, 1082, 1000);
+    ctx.fillText('NM 为站内参考色号。实际色号、效果、工艺和报价以美甲师确认为准。', 68, 1082, 1000);
   }
   return canvas;
 }
@@ -187,6 +198,7 @@ export function createStudio({ getPreferences, status }) {
   let focused = 0;
   let selectedVersions = [];
   let visibleVersion;
+  let paintboard;
   let photo;
   let original = false;
   let overlays = newFingers().map((_, index) => ({ x: .22 + (index % 5) * .14, y: .4 + Math.abs(2 - index % 5) * .045, angle: 0, scale: 41, visible: index < 5 }));
@@ -211,7 +223,9 @@ export function createStudio({ getPreferences, status }) {
     const text = document.createElement('p');
     text.className = 'helper';
     const codes = [...new Set(fingers.map(item => item.code).filter(Boolean))];
-    text.textContent = codes.length ? `实物色号：${codes.join('、')}` : '实物色号可在十指设计中填写。';
+    const localCodes = codes.filter(code => /^NM-[SC]\d{2}$/.test(code));
+    const physical = codes.filter(code => !localCodes.includes(code));
+    text.textContent = [localCodes.length ? `站内色号：${localCodes.join('、')}` : '', physical.length ? `实物色号：${physical.join('、')}` : '实物色号可在十指设计中填写。'].filter(Boolean).join(' · ');
     $('delivery-preview').replaceChildren(text);
   }
 
@@ -250,6 +264,7 @@ export function createStudio({ getPreferences, status }) {
     input.onchange = () => { item.locked = input.checked; renderFingers(); updateSheet(); };
     lock.append(input, '锁定此指');
     $('finger-editor').replaceChildren(...controls, lock);
+    paintboard?.sync();
   }
 
   function renderVersions() {
@@ -390,6 +405,7 @@ export function createStudio({ getPreferences, status }) {
     try {
       const url = new URL(location.pathname, location.origin);
       url.hash = new URLSearchParams({ design: JSON.stringify({ fingers, excluded: getPreferences().rejected, description: $('custom-input').value }) }).toString();
+      if (url.href.length > 16000) return status('export-message', '画板图层较多，可导出 PNG 或 PDF 分享成品。');
       await navigator.clipboard.writeText(url.href); status('export-message', '已复制十指设计链接。');
     } catch { status('export-message', '无法写入剪贴板，请导出制作单。'); }
   };
@@ -404,6 +420,11 @@ export function createStudio({ getPreferences, status }) {
       requestAnimationFrame(() => $('custom').scrollIntoView());
     }
   } catch { /* Invalid share links leave the current session intact. */ }
+  paintboard = createPaintboard({ fingerLabel, drawPlate, selected: () => focused, fingers: () => fingers, status,
+    chooseFinger(index) { focused = index; renderFingers(); },
+    change(items) { items.forEach(({ index, item }) => { fingers[index] = item; }); renderFingers(); updateSheet(); },
+    save() { addVersion({ title: '手绘十指方案', description: $('custom-input').value || '从画板保存的手绘和素材搭配。' }); }
+  });
   renderFingers(); renderVersions(); updateSheet();
   return { addVersion, sharedExclusions, fingers: () => structuredClone(fingers), savedVersions: () => versions.filter(version => version.favorite) };
 }

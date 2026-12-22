@@ -69,7 +69,7 @@ function icon(name) {
 
 function stage(name) {
   document.querySelectorAll('[data-stage]').forEach(link => link.classList.toggle('is-active', link.dataset.stage === name));
-  document.querySelectorAll('[data-nav]').forEach(link => link.classList.toggle('current', link.dataset.nav === (['references', 'profile', 'guide'].includes(name) ? name : 'top')));
+  document.querySelectorAll('[data-nav]').forEach(link => link.classList.toggle('current', link.dataset.nav === (['references', 'profile', 'guide', 'paint'].includes(name) ? name : 'top')));
 }
 
 document.querySelectorAll('[data-stage], [data-nav]').forEach(link => link.addEventListener('click', () => stage(link.dataset.stage || link.dataset.nav)));
