@@ -177,8 +177,11 @@ export function drawSymbol(ctx, kind, id, color) {
 export function renderLayers(ctx, layers, width, height) {
   if (!layers?.length) return;
   const surface = document.createElement('canvas');
-  surface.width = Math.max(1, Math.ceil(width)); surface.height = Math.max(1, Math.ceil(height));
+  const transform = ctx.getTransform();
+  const ratio = Math.min(2, Math.max(1, Math.hypot(transform.a, transform.b)));
+  surface.width = Math.max(1, Math.ceil(width * ratio)); surface.height = Math.max(1, Math.ceil(height * ratio));
   const brush = surface.getContext('2d');
+  brush.scale(ratio, ratio);
   for (const layer of layers) {
     if (['stroke','erase'].includes(layer.kind)) {
       brush.globalCompositeOperation = layer.kind === 'erase' ? 'destination-out' : 'source-over';

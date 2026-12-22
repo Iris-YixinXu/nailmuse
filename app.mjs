@@ -2,6 +2,7 @@ import { aliases, conflicts, exclusions, makePrompts, rankReferences, references
 import { guide, inspirationLinks } from './knowledge.mjs';
 import { applyBrief, buildSheet, createStudio, fingerLabel, loadLocal, loadPhoto, saveLocal } from './studio.mjs';
 import { imageURL, staticSite } from './runtime.mjs';
+import { installMotion } from './motion.mjs';
 
 const icons = {
   sparkles: '<path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2ZM19 2v4m-2-2h4M5 18v4m-2-2h4"/>',
@@ -28,6 +29,7 @@ function decorate(element) {
 }
 
 document.querySelectorAll('[data-icon]').forEach(decorate);
+const showMotionNotice = installMotion();
 
 const $ = id => document.getElementById(id);
 const noServer = { ai: false, xhs: false };
@@ -84,6 +86,7 @@ function message(id, text = '') {
   const element = $(id);
   element.hidden = !text;
   element.textContent = text;
+  showMotionNotice(id, text);
 }
 
 function busy(id, label) {
@@ -372,6 +375,20 @@ function showDetail(item) {
   image.src = imageURL(item.image);
   image.alt = item.title;
   image.referrerPolicy = 'no-referrer';
+  const photo = document.createElement('div'); photo.className = 'detail-image-shell';
+  photo.append(image);
+  const metadata = document.createElement('p'); metadata.className = 'source-details';
+  metadata.textContent = [item.source, item.author, item.tags.join(' · ')].filter(Boolean).join('　/　');
+  const zoomBar = document.createElement('div'); zoomBar.className = 'toolbar detail-actions detail-zoom';
+  const label = document.createElement('label'); label.append('大图缩放');
+  const zoom = document.createElement('select');
+  for (const value of [100, 150, 200]) zoom.add(new Option(`${value}%`, value));
+  zoom.onchange = () => {
+    image.style.width = `${zoom.value}%`;
+    photo.scrollLeft = (photo.scrollWidth - photo.clientWidth) / 2;
+    photo.scrollTop = (photo.scrollHeight - photo.clientHeight) / 2;
+  };
+  label.append(zoom); zoomBar.append(label);
   const actions = document.createElement('div');
   actions.className = 'detail-actions';
   const use = document.createElement('button');
@@ -401,7 +418,7 @@ function showDetail(item) {
     source.append(document.createTextNode('查看原始来源'), icon('external'));
     actions.append(source);
   }
-  $('detail-body').replaceChildren(image, feedbackControls(item), actions);
+  $('detail-body').replaceChildren(photo, zoomBar, metadata, feedbackControls(item), actions);
   $('detail-dialog').showModal();
 }
 
@@ -449,6 +466,8 @@ function paintGallery() {
 }
 
 $('gallery-filter').onchange = paintGallery;
+$('gallery-prev').onclick = () => $('gallery').scrollBy({ left: -$('gallery').clientWidth * .83 });
+$('gallery-next').onclick = () => $('gallery').scrollBy({ left: $('gallery').clientWidth * .83 });
 
 async function displayableReferences(items) {
   const checked = await Promise.all(items.map(item => new Promise(resolve => {

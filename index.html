@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f3ff">
+  <meta name="theme-color" content="#faf6ec">
   <title>NailMuse · 美甲灵感工作台</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%235638dc'/%3E%3Cpath d='M20 6l3.3 10.7L34 20l-10.7 3.3L20 34l-3.3-10.7L6 20l10.7-3.3z' fill='%23ffe977'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
@@ -39,6 +39,7 @@
     <header class="topbar">
       <div class="top-inner"><span class="top-title"><span data-icon="sparkles"></span>灵感工作台</span><div class="toolbar"><button type="button" class="button quiet" data-favorites><span data-icon="heart"></span>我的收藏</button><button type="button" class="button quiet" id="account-button">登录</button></div></div>
       <nav class="mobile-nav" aria-label="设计流程"><a href="#idea">灵感</a><a href="#references">参考</a><a href="#fusion">融合</a><a href="#custom">设计</a><a href="#paint">自己画</a><a href="#try-on">试戴</a><a href="#guide">知识库</a></nav>
+      <span class="page-progress" aria-hidden="true"></span>
     </header>
     <main>
       <section class="hero" aria-labelledby="hero-title">
@@ -50,8 +51,7 @@
         </div>
         <span class="hero-caption">蔷薇酒红猫眼</span>
       </section>
-      <nav class="quick-tiles" aria-labelledby="quick-title">
-        <h2 id="quick-title">从哪里开始？</h2>
+      <nav class="quick-links" aria-label="设计快捷入口">
         <a href="#idea" class="quick-link quick-idea"><span data-icon="search"></span><strong>按灵感找款</strong><span data-icon="arrow-right"></span></a>
         <a href="#paint" class="quick-link quick-paint"><span data-icon="brush"></span><strong>自己画美甲</strong><span data-icon="arrow-right"></span></a>
         <a href="#try-on" class="quick-link quick-try"><span data-icon="image"></span><strong>用手照试戴</strong><span data-icon="arrow-right"></span></a>
@@ -86,8 +86,8 @@
 
       <section class="references" id="references" aria-labelledby="references-title">
         <div class="gallery-head">
-          <div class="section-title"><span class="section-icon" data-icon="image"></span><div><h2 id="references-title">灵感参考 <span class="count-badge" id="reference-count">6 款</span></h2><p id="gallery-caption" aria-live="polite">AI 示例图库 · 点击大图查看细节，收藏喜欢的款式。</p></div></div>
-          <a class="button quiet xhs-link" id="xhs-link" target="_blank" rel="noopener noreferrer"><b>小红书</b> 去小红书看看<span data-icon="external"></span></a>
+          <div class="section-title"><span class="section-icon" data-icon="image"></span><div><h2 id="references-title">灵感参考 <span class="count-badge" id="reference-count">7 款</span></h2><p id="gallery-caption" aria-live="polite">AI 示例图库 · 点击大图查看细节，收藏喜欢的款式。</p></div></div>
+          <div class="toolbar gallery-arrows"><button type="button" class="icon-button" id="gallery-prev" aria-label="上一组参考款" data-icon="arrow-right"></button><button type="button" class="icon-button" id="gallery-next" aria-label="下一组参考款" data-icon="arrow-right"></button><a class="button quiet xhs-link" id="xhs-link" target="_blank" rel="noopener noreferrer"><b>小红书</b> 去小红书看看<span data-icon="external"></span></a></div>
         </div>
         <div class="toolbar gallery-tools"><label>筛选款式<select id="gallery-filter" aria-label="筛选参考款"><option value="">全部款式</option></select></label></div>
         <div class="gallery" id="gallery"></div>
@@ -113,7 +113,7 @@
         <div class="design-result" id="design-result" hidden><img id="design-image" alt="根据补充描述绘制的美甲方案"><div><h3 id="design-title"></h3><p id="design-description"></p><div class="toolbar"><a class="button outline" id="download" download="NailMuse-美甲方案.png"><span data-icon="download"></span>下载设计图</a><button type="button" class="button quiet" id="save-design">收藏版本</button></div></div></div>
         <section id="paint" class="paint-studio" aria-labelledby="paint-title">
           <div class="paint-heading"><div class="section-title"><span class="section-icon" data-icon="brush"></span><div><h2 id="paint-title">自己画美甲</h2><p>选一根手指，涂底色、手绘图案或摆放饰品。</p></div></div><button type="button" class="button primary" id="paint-save"><span data-icon="check"></span>保存手绘方案</button></div>
-          <div class="paint-bento">
+          <div class="paint-layout">
             <div class="paint-card paint-preview"><div class="paint-preview-head"><label for="paint-finger">当前手指</label><select id="paint-finger"></select><span id="paint-shade" class="paint-shade"></span></div><canvas id="paint-canvas" width="480" height="370" tabindex="0" aria-label="美甲画布，点击或拖动画笔"></canvas><p id="paint-hint" class="helper" aria-live="polite"></p></div>
             <div class="paint-card paint-palette"><div class="subsection-head"><h3>色卡与素材</h3><span class="helper" id="paint-count"></span></div><div class="paint-tabs" id="paint-tabs" aria-label="素材类别"><button type="button" data-palette="solid" aria-pressed="true">纯色</button><button type="button" data-palette="cat" aria-pressed="false">猫眼</button><button type="button" data-palette="pattern" aria-pressed="false">花纹</button><button type="button" data-palette="ornament" aria-pressed="false">水钻与闪粉</button></div><div id="paint-options" class="paint-options"></div></div>
             <div class="paint-card paint-tools"><h3>绘制工具</h3><div class="toolbar paint-toolrow"><button type="button" class="button quiet" id="paint-brush" aria-pressed="true">画笔</button><button type="button" class="button quiet" id="paint-eraser" aria-pressed="false">橡皮</button><label>笔色 <input type="color" id="paint-ink" value="#783248"></label><label>尺寸 <input type="range" id="paint-size" min="8" max="72" value="26"></label></div><div class="toolbar paint-toolrow"><label>旋转 <input type="range" id="paint-angle" min="-180" max="180" value="0"></label><label><input type="checkbox" id="paint-fill"> 铺满甲面</label><button type="button" class="text-button" id="paint-duplicate">复制到其余未锁定甲片</button></div></div>
@@ -140,5 +140,6 @@
   <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-header"><h2 id="detail-title">美甲参考</h2><form method="dialog"><button class="icon-button" aria-label="关闭" data-icon="close"></button></form></div><div id="detail-body"></div></dialog>
   <dialog id="favorites-dialog" aria-labelledby="favorites-title"><div class="dialog-header"><h2 id="favorites-title">我的收藏</h2><form method="dialog"><button class="icon-button" aria-label="关闭" data-icon="close"></button></form></div><div id="favorites-body" class="gallery"></div></dialog>
   <dialog id="account-dialog" aria-labelledby="account-title"><div class="dialog-header"><h2 id="account-title">登录或注册</h2><form method="dialog"><button class="icon-button" aria-label="关闭" data-icon="close"></button></form></div><form id="account-form" class="account-form"><label>邮箱<input type="email" id="account-email" required autocomplete="username"></label><label>密码<input type="password" id="account-password" minlength="8" required autocomplete="current-password"></label><div class="toolbar"><button class="button primary" value="login">登录</button><button class="button quiet" value="register">注册</button></div></form><p class="feedback" id="account-message" role="status" hidden></p></dialog>
+  <div id="motion-status" class="motion-status" aria-hidden="true"><span class="motion-status-orb"></span><span class="motion-status-text"></span></div>
 </body>
 </html>

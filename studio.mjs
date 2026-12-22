@@ -141,11 +141,14 @@ export function drawPlate(ctx, x, y, width, length, item, angle = 0) {
 
 export function buildSheet(fingers, excluded = [], notes = '', full = false) {
   const canvas = document.createElement('canvas');
-  canvas.width = 1160;
-  canvas.height = full ? 1170 : 710;
+  const width = 1160;
+  const height = full ? 1170 : 710;
+  canvas.width = width * 2;
+  canvas.height = height * 2;
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#faf4ee'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = '#e0c6c8'; ctx.strokeRect(28, 28, 1104, canvas.height - 56);
+  ctx.scale(2, 2);
+  ctx.fillStyle = '#faf4ee'; ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = '#e0c6c8'; ctx.strokeRect(28, 28, 1104, height - 56);
   ctx.fillStyle = '#722f46'; ctx.font = 'bold 36px serif'; ctx.fillText(full ? 'NailMuse · 美甲师制作单' : 'NailMuse · 十指甲片设计', 67, 86);
   fingers.forEach((item, index) => {
     const x = 168 + (index % 5) * 205;
