@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf6f1">
+  <title>NailMuse · 美甲灵感工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%238b3c54'/%3E%3Cpath d='M20 6l3.3 10.7L34 20l-10.7 3.3L20 34l-3.3-10.7L6 20l10.7-3.3z' fill='%23fff6f2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a href="#top" class="brand" aria-label="指尖灵感首页">
+      <span class="brand-mark" data-icon="sparkles"></span>
+      <span><strong>NailMuse</strong><small>美甲灵感工作室</small></span>
+    </a>
+    <div class="nav-group">
+      <p class="nav-label">工作空间</p>
+      <a class="nav-link current" href="#top" data-nav="top"><span data-icon="grid"></span>灵感工作台</a>
+      <a class="nav-link" href="#references" data-nav="references"><span data-icon="image"></span>参考图库</a>
+      <button class="nav-link" type="button" data-favorites><span data-icon="heart"></span>我的收藏<span class="nav-count" id="saved-count"></span></button>
+      <a class="nav-link" href="#profile" data-nav="profile"><span data-icon="heart"></span>审美档案</a>
+      <a class="nav-link" href="#guide" data-nav="guide"><span data-icon="document"></span>美甲基础知识</a>
+    </div>
+    <div class="nav-group journey">
+      <p class="nav-label">设计流程</p>
+      <a href="#idea" class="stage is-active" data-stage="idea"><i>1</i> 输入灵感</a>
+      <a href="#keywords" class="stage" data-stage="keywords"><i>2</i> 筛选关键词</a>
+      <a href="#references" class="stage" data-stage="references"><i>3</i> 浏览参考</a>
+      <a href="#fusion" class="stage" data-stage="fusion"><i>4</i> 融合灵感</a>
+      <a href="#custom" class="stage" data-stage="custom"><i>5</i> 定制绘制</a>
+      <a href="#try-on" class="stage" data-stage="try-on"><i>6</i> 虚拟试戴</a>
+    </div>
+    <div class="sidebar-bottom"><span data-icon="sparkles"></span><span id="service-status">正在检查 AI 配置</span></div>
+  </aside>
+  <div class="shell" id="top">
+    <header class="topbar">
+      <div class="top-inner"><span class="top-title"><span data-icon="sparkles"></span>灵感工作台</span><div class="toolbar"><button type="button" class="button quiet" data-favorites><span data-icon="heart"></span>我的收藏</button><button type="button" class="button quiet" id="account-button">登录</button></div></div>
+      <nav class="mobile-nav" aria-label="设计流程"><a href="#idea">灵感</a><a href="#references">参考</a><a href="#fusion">融合</a><a href="#custom">设计</a><a href="#try-on">试戴</a><a href="#guide">知识库</a></nav>
+    </header>
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-image"></div>
+        <div class="hero-copy">
+          <div class="eyebrow"><span data-icon="sparkles"></span> AI 美甲设计</div>
+          <h1 id="hero-title">找到你的<span>命定美甲</span></h1>
+          <p>从一个关键词开始，把心动变成指尖的设计。</p>
+        </div>
+        <span class="hero-caption">蔷薇酒红猫眼</span>
+      </section>
+
+      <div class="workspace">
+        <section class="panel idea-panel" id="idea" aria-labelledby="idea-title">
+          <div class="section-title"><span class="section-icon" data-icon="wand"></span><div><h2 id="idea-title">说说你的灵感</h2><p>关键词、颜色或一个模糊的想法，都可以。</p></div></div>
+          <form id="idea-form">
+            <label class="sr-only" for="idea-input">你的美甲灵感</label>
+            <div class="input-wrap"><textarea id="idea-input" rows="2" maxlength="240" placeholder="例如：想要一款带细闪的浅紫色猫眼美甲，短甲、日常一点…" required></textarea><span class="counter" id="idea-count">0 / 240</span></div>
+            <div class="upload-preview" id="reference-upload-preview" hidden></div>
+            <div class="idea-actions"><div class="toolbar"><button type="button" class="text-button" id="sample"><span data-icon="shuffle"></span>试试示例</button><label class="text-button file-button"><span data-icon="image"></span>上传参考图<input type="file" id="reference-upload" accept="image/jpeg,image/png,image/webp"></label></div><button type="submit" class="button primary" id="analyze"><span data-icon="sparkles"></span><span>生成关键词</span><span data-icon="arrow-right"></span></button></div>
+          </form>
+          <p class="feedback" id="idea-message" role="status" hidden></p>
+          <div class="keyword-section" id="keywords">
+            <div class="keyword-header"><h3>挑选关键词</h3><span id="selection-count">已选 3 项</span></div>
+            <div class="chips" id="chip-list" aria-label="美甲关键词"></div>
+            <p class="helper">点击依次切换待定、喜欢、排除。</p>
+            <form id="tag-form" class="toolbar tag-tools"><label class="sr-only" for="new-tag">自定义关键词</label><input id="new-tag" maxlength="12" placeholder="新增关键词"><button type="submit" class="button quiet">添加</button><button type="button" id="refresh-tags" class="text-button">换一批待定词</button></form>
+            <p class="feedback" id="conflict-message" role="status" hidden></p>
+          </div>
+        </section>
+
+        <section class="panel prompt-panel" aria-labelledby="prompt-title">
+          <div class="section-title"><span class="section-icon" data-icon="document"></span><div><h2 id="prompt-title">设计提示词 <span class="muted-inline">Prompt</span></h2><p>根据你勾选的关键词实时更新。</p></div></div>
+          <div class="prompt-tabs" aria-label="提示词类型"><button type="button" data-prompt="retrieval" aria-pressed="true">检索描述</button><button type="button" data-prompt="search" aria-pressed="false">搜索词</button><button type="button" data-prompt="generation" aria-pressed="false">生成提示词</button></div>
+          <div class="prompt-box"><span class="prompt-label" id="prompt-label">灵感示例</span><button type="button" id="copy" class="icon-button copy-button" aria-label="复制提示词" title="复制提示词" data-icon="copy"></button><p id="prompt-text" aria-live="polite"></p></div>
+          <div class="prompt-actions"><button id="find-references" class="button outline" type="button"><span data-icon="search"></span><span>查找参考款</span><span data-icon="arrow-right"></span></button><p class="feedback" id="prompt-message" role="status" hidden></p></div>
+        </section>
+      </div>
+
+      <section class="references" id="references" aria-labelledby="references-title">
+        <div class="gallery-head">
+          <div class="section-title"><span class="section-icon" data-icon="image"></span><div><h2 id="references-title">灵感参考 <span class="count-badge" id="reference-count">6 款</span></h2><p id="gallery-caption" aria-live="polite">AI 示例图库 · 点击大图查看细节，收藏喜欢的款式。</p></div></div>
+          <a class="button quiet xhs-link" id="xhs-link" target="_blank" rel="noopener noreferrer"><b>小红书</b> 去小红书看看<span data-icon="external"></span></a>
+        </div>
+        <div class="toolbar gallery-tools"><label>筛选款式<select id="gallery-filter" aria-label="筛选参考款"><option value="">全部款式</option></select></label></div>
+        <div class="gallery" id="gallery"></div>
+      </section>
+
+      <section class="panel fusion-panel" id="fusion" aria-labelledby="fusion-title">
+        <div class="section-title"><span class="section-icon" data-icon="sparkles"></span><div><h2 id="fusion-title">融合灵感</h2><p>从喜欢的参考款中选出要融合的元素。</p></div></div>
+        <div id="fusion-summary" class="fusion-summary" aria-live="polite"></div>
+        <div class="toolbar"><button type="button" class="button outline" id="rerank">按新偏好查找参考</button><a href="#custom" class="button primary">开始设计 <span data-icon="arrow-right"></span></a></div>
+      </section>
+
+      <section id="custom" class="panel custom-panel" aria-labelledby="custom-title">
+        <div class="section-title"><span class="section-icon" data-icon="brush"></span><div><h2 id="custom-title">没找到心仪的款式？</h2><p>补充想保留或改变的细节，绘制一款专属美甲。</p></div></div>
+        <div class="subsection"><div class="subsection-head"><h3>十指设计</h3><button class="text-button" type="button" id="apply-preferences">应用当前偏好</button></div><div class="finger-rows" id="finger-rows"></div><div class="finger-editor" id="finger-editor"></div><details class="color-card"><summary>从美甲色卡取色</summary><p class="helper">上传色卡后点击色块，可将参考颜色和实际色号记到当前手指。</p><div class="toolbar"><label class="button quiet file-button"><span data-icon="image"></span>上传色卡<input type="file" id="swatch-upload" accept="image/jpeg,image/png,image/webp"></label><input type="text" id="swatch-code" maxlength="32" aria-label="品牌和实物色号" placeholder="品牌 / 色号"></div><canvas id="swatch-canvas" hidden></canvas></details></div>
+        <form id="custom-form">
+          <label class="sr-only" for="custom-input">补充设计描述</label>
+          <div class="input-wrap"><textarea id="custom-input" rows="2" maxlength="400" placeholder="例如：保留奶白底色，改成短方圆甲，无名指加一朵蓝色小花。"></textarea><span class="counter" id="custom-count">0 / 400</span></div>
+          <div class="custom-actions"><label for="draw-mode" class="sr-only">绘制模式</label><select id="draw-mode"><option value="preview">真实佩戴效果图</option><option value="layout">十指甲片平铺</option><option value="reference">参考图元素融合</option></select><button type="submit" class="button primary" id="draw"><span data-icon="brush"></span><span>绘制专属款</span><span data-icon="arrow-right"></span></button></div>
+        </form>
+        <p class="feedback" id="draw-message" role="status" hidden></p>
+        <div class="design-result" id="design-result" hidden><img id="design-image" alt="根据补充描述绘制的美甲方案"><div><h3 id="design-title"></h3><p id="design-description"></p><div class="toolbar"><a class="button outline" id="download" download="NailMuse-美甲方案.png"><span data-icon="download"></span>下载设计图</a><button type="button" class="button quiet" id="save-design">收藏版本</button></div></div></div>
+        <div class="subsection" id="history"><div class="subsection-head"><h3>设计版本</h3><button type="button" id="save-version" class="text-button">保存当前十指方案</button></div><div id="version-list" class="version-list"></div><div id="comparison" class="comparison" hidden></div></div>
+      </section>
+
+      <section id="try-on" class="panel custom-panel" aria-labelledby="try-title">
+        <div class="section-title"><span class="section-icon" data-icon="image"></span><div><h2 id="try-title">虚拟试戴</h2><p>上传自己的手部照片，在本机调整甲片位置。照片留在此页面。</p></div></div>
+        <div class="toolbar try-toolbar"><label class="button outline file-button"><span data-icon="image"></span>上传手部照片<input id="hand-upload" type="file" accept="image/jpeg,image/png,image/webp"></label><label><input type="checkbox" id="photo-consent"> 我同意在此设备处理自己的照片</label></div>
+        <p id="try-message" class="feedback" role="status" hidden></p>
+        <div id="try-editor" hidden><canvas id="try-canvas" aria-label="手部试戴预览"></canvas><div class="toolbar try-toolbar"><button type="button" id="try-detect" class="button outline">自动定位</button><select id="try-finger" aria-label="当前手指"></select><label>位置 X <input id="try-x" type="range" min="0" max="100" step="1"></label><label>位置 Y <input id="try-y" type="range" min="0" max="100" step="1"></label><label>旋转 <input id="try-angle" type="range" min="-180" max="180"></label><label>大小 <input id="try-scale" type="range" min="16" max="80"></label><button type="button" id="try-toggle" class="button quiet" aria-pressed="false">看原图</button><a class="button outline" id="try-download" download="NailMuse-试戴.png">下载试戴图</a></div></div>
+      </section>
+
+      <section id="delivery" class="panel custom-panel"><div class="section-title"><span class="section-icon" data-icon="document"></span><div><h2>美甲师制作单</h2><p>包含十指设计、甲型、长度、工艺及明确排除的元素。</p></div></div><div class="toolbar try-toolbar"><button type="button" class="button outline" id="export-png">导出 PNG</button><button type="button" class="button quiet" id="export-pdf">打印 / 保存 PDF</button><button type="button" class="button quiet" id="share-design">复制分享链接</button></div><p id="export-message" class="feedback" role="status" hidden></p><div id="delivery-preview"></div></section>
+
+      <section id="profile" class="panel custom-panel"><div class="section-title"><span class="section-icon" data-icon="heart"></span><div><h2>我的审美档案</h2><p>启用后，可将本次偏好保存到档案。</p></div></div><div class="toolbar try-toolbar"><label><input type="checkbox" id="profile-enabled"> 启用长期偏好</label><button type="button" class="button outline" id="profile-save">保存偏好</button><button type="button" class="text-button" id="profile-clear">清空偏好</button></div><textarea id="profile-notes" maxlength="240" aria-label="长期偏好" placeholder="记录常用颜色、甲型、材质及避免的元素。"></textarea><p id="profile-message" class="feedback" role="status" hidden></p></section>
+      <section id="guide" class="panel custom-panel"><div class="section-title"><span class="section-icon" data-icon="document"></span><div><h2>美甲基础知识</h2><p>了解甲型、光泽和图案，再把喜欢的关键词加到设计里。</p></div></div><div id="guide-list" class="guide-list"></div><p class="helper">术语参考你提供的「懒人变美bot · 美甲图鉴」。</p><div class="toolbar try-toolbar" id="note-links"></div></section>
+      <footer>NailMuse <span>·</span> 美甲灵感工作室 <span id="management-link"><span>·</span> <a href="./admin.html">管理后台</a></span></footer>
+    </main>
+  </div>
+  <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-header"><h2 id="detail-title">美甲参考</h2><form method="dialog"><button class="icon-button" aria-label="关闭" data-icon="close"></button></form></div><div id="detail-body"></div></dialog>
+  <dialog id="favorites-dialog" aria-labelledby="favorites-title"><div class="dialog-header"><h2 id="favorites-title">我的收藏</h2><form method="dialog"><button class="icon-button" aria-label="关闭" data-icon="close"></button></form></div><div id="favorites-body" class="gallery"></div></dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title"><div class="dialog-header"><h2 id="account-title">登录或注册</h2><form method="dialog"><button class="icon-button" aria-label="关闭" data-icon="close"></button></form></div><form id="account-form" class="account-form"><label>邮箱<input type="email" id="account-email" required autocomplete="username"></label><label>密码<input type="password" id="account-password" minlength="8" required autocomplete="current-password"></label><div class="toolbar"><button class="button primary" value="login">登录</button><button class="button quiet" value="register">注册</button></div></form><p class="feedback" id="account-message" role="status" hidden></p></dialog>
+</body>
+</html>
